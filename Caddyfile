@@ -1,0 +1,25 @@
+# HTTPS automático con Caddy.
+# No hay que generar, copiar ni renovar certificados: Caddy lo hace solo.
+# El dominio se inyecta desde .env (LT_DOMAIN) en docker-compose.yml.
+
+{
+	log {
+		output stdout
+		format console
+	}
+}
+
+{$DOMAIN} {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	# Caddy añade automáticamente X-Forwarded-For, X-Forwarded-Proto y
+	# X-Forwarded-Host. LanguageTool los usa para límites por IP (ver Compose).
+	reverse_proxy languagetool:9876
+}

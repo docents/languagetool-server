@@ -1,0 +1,16 @@
+# Local configuration (may contain domains/custom values)
+.env
+
+# Local data (do not publish dictionaries, models or logs)
+ngrams/
+fasttext/
+*.zip
+*.bin
+*.log
+
+# Build artifacts
+*.class
+
+# OS/editor files
+.DS_Store
+Thumbs.db

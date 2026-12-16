@@ -1,0 +1,17 @@
+# Ignore local data and repo-only files
+ngrams/
+fasttext/
+*.zip
+*.bin
+*.log
+
+.git/
+.gitignore
+.env
+.env.example
+.github/
+docker-compose.yml
+README.md
+LICENSE
+NOTICE.md
+SECURITY.md
