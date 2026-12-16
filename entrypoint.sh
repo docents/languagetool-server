@@ -16,7 +16,7 @@ PUBLIC="${LT_PUBLIC:-true}"
 LANGUAGES="${LT_LANGUAGES:-es,ca,en,fr,de}"
 
 # ---------------------------------------------------------------------------
-# Build effective server.properties: base file + LT_OPT_* env overrides.
+# Construeix el server.properties efectiu: fitxer base + overrides d'LT_OPT_*.
 # ---------------------------------------------------------------------------
 {
   if [ -f "$CONFIG_FILE" ]; then
@@ -38,8 +38,8 @@ LANGUAGES="${LT_LANGUAGES:-es,ca,en,fr,de}"
 echo >> /tmp/server.properties.effective
 
 # ---------------------------------------------------------------------------
-# FastText (optional). The image bundles the model and binary, but they are
-# only used when LT_FASTTEXT=true or when explicit LT_OPT_* paths are set.
+# FastText (opcional). La imatge inclou el model i l'executable, però només es
+# fan servir quan LT_FASTTEXT=true o quan s'han definit rutes LT_OPT_* explícites.
 # ---------------------------------------------------------------------------
 FASTTEXT_DIR=/opt/lt-fasttext
 FASTTEXT_ENABLED="${LT_FASTTEXT:-false}"
@@ -58,7 +58,7 @@ BINARY_SET="$(grep -c '^fasttextBinary=' /tmp/server.properties.effective || tru
 
 if [ "$MODEL_SET" -gt 0 ] || [ "$BINARY_SET" -gt 0 ]; then
   if [ "$MODEL_SET" -eq 0 ] || [ "$BINARY_SET" -eq 0 ]; then
-    echo "FastText: both fasttextModel and fasttextBinary must be configured" >&2
+    echo "FastText: s'han de configurar tant fasttextModel com fasttextBinary" >&2
     exit 4
   fi
 
@@ -66,27 +66,28 @@ if [ "$MODEL_SET" -gt 0 ] || [ "$BINARY_SET" -gt 0 ]; then
   BINARY_PATH="$(awk -F= '/^fasttextBinary=/{path=$2} END{print path}' /tmp/server.properties.effective)"
 
   if [ ! -f "$MODEL_PATH" ]; then
-    echo "FastText: model not found at ${MODEL_PATH}. Rebuild with --build-arg INCLUDE_FASTTEXT=true or mount your own model." >&2
+    echo "FastText: model no trobat a ${MODEL_PATH}. Reconstrueix amb --build-arg INCLUDE_FASTTEXT=true o munta el teu propi model." >&2
     exit 4
   fi
   if [ ! -x "$BINARY_PATH" ]; then
-    echo "FastText: executable not found at ${BINARY_PATH}. Rebuild with --build-arg INCLUDE_FASTTEXT=true or mount your own binary." >&2
+    echo "FastText: executable no trobat a ${BINARY_PATH}. Reconstrueix amb --build-arg INCLUDE_FASTTEXT=true o munta el teu propi executable." >&2
     exit 4
   fi
-  echo "FastText: enabled (model=${MODEL_PATH}, binary=${BINARY_PATH})"
+  echo "FastText: activat (model=${MODEL_PATH}, executable=${BINARY_PATH})"
 else
-  echo "FastText: disabled (set LT_FASTTEXT=true to enable the bundled model)"
+  echo "FastText: desactivat (defineix LT_FASTTEXT=true per activar el model inclòs)"
 fi
 
 # ---------------------------------------------------------------------------
-# Language selection.
+# Selecció d'idiomes.
 #
-# LanguageTool discovers languages from every copy of
-# META-INF/org/languagetool/language-module.properties on the classpath. Those
-# files are inside language-*.jar files, so copying the jars onto the classpath
-# would re-register all languages. Instead, each allowed jar is unpacked into a
-# private resources directory and only its filtered properties file is kept;
-# the original jars stay available for their rules/dictionaries.
+# LanguageTool descobreix els idiomes a partir de cada còpia de
+# META-INF/org/languagetool/language-module.properties que troba al classpath.
+# Aquests fitxers són dins dels fitxers language-*.jar; posar els jars al
+# classpath tornaria a registrar tots els idiomes. En canvi, cada jar permès es
+# desempaqueta en un directori de recursos privat i només se'n conserva el
+# fitxer de propietats filtrat; els jars originals continuen disponibles per a
+# les seves regles i diccionaris.
 # ---------------------------------------------------------------------------
 DYNAMIC_CODES="$(awk -F= '
   /^lang-[A-Za-z-]+=/ {
@@ -120,17 +121,17 @@ else
   STATIC_LANGS="$LANGUAGES"
 fi
 
-echo "=== Language selection ==="
-echo "Requested languages: ${LANGUAGES:-<empty>}"
-[ -z "$DYNAMIC_CODES" ] || echo "Dynamic languages from config: ${DYNAMIC_CODES}"
+echo "=== Selecció d'idiomes ==="
+echo "Idiomes sol·licitats: ${LANGUAGES:-<buit>}"
+[ -z "$DYNAMIC_CODES" ] || echo "Idiomes dinàmics de la configuració: ${DYNAMIC_CODES}"
 
 rm -rf "$RUNTIME"
-# /opt is not writable by the service user, so clear the resources directory
-# instead of removing/recreating it.
+# L'usuari del servei no pot escriure a /opt, per això buidem el directori de
+# recursos en lloc de suprimir-lo i tornar-lo a crear.
 find "$RESOURCES" -mindepth 1 -exec rm -rf {} + 2>/dev/null || true
 mkdir -p "$RUNTIME" "$RESOURCES/META-INF/org/languagetool" "$RUNTIME/libs"
 
-# Link distribution files at runtime; no large files are duplicated.
+# Enllaça els fitxers de la distribució en temps d'execució; no es dupliquen fitxers grans.
 for entry in "$DIST"/* "$DIST"/.[!.]*; do
   [ -e "$entry" ] || continue
   base="$(basename "$entry")"
@@ -138,9 +139,9 @@ for entry in "$DIST"/* "$DIST"/.[!.]*; do
     META-INF|libs) continue ;;
   esac
   if [ "$base" = "languagetool-server.jar" ]; then
-    # Copy, do not symlink: the jar manifest has Class-Path: ./ which Java
-    # resolves against the real jar location. A symlink would expose the
-    # immutable distribution's unfiltered META-INF/language-module.properties.
+    # Copia, no enllaça: el manifest del jar conté Class-Path: ./ i Java el
+    # resol a partir de la ubicació real del jar. Un enllaç simbòlic deixaria
+    # visible el language-module.properties sense filtrar de la distribució immutable.
     cp "$entry" "$RUNTIME/$base"
     continue
   fi
@@ -154,13 +155,13 @@ for jar in "$DIST"/libs/*; do
 done
 
 if [ -z "$LANGUAGES" ] || [ "$LANGUAGES" = "all" ] || [ "$LANGUAGES" = "*" ]; then
-  echo "All static languages enabled (LT_LANGUAGES=${LANGUAGES:-<empty>})"
+  echo "Tots els idiomes estàtics activats (LT_LANGUAGES=${LANGUAGES:-<buit>})"
   cat "$DIST/META-INF/org/languagetool/language-module.properties" \
     > "$RESOURCES/META-INF/org/languagetool/language-module.properties"
 else
-  # LanguageTool's default language identifier has a hard dependency on
-  # Portuguese (CommonWordsDetector uses Languages.getLanguageForShortCode("pt")
-  # during static initialization). Keep it registered even when not requested.
+  # L'identificador d'idioma predeterminat de LanguageTool depèn fermament del
+  # portuguès (CommonWordsDetector fa servir Languages.getLanguageForShortCode("pt")
+  # durant la inicialització estàtica). El mantenim registrat encara que no es demani.
   case ",${STATIC_LANGS// /}," in
     *,pt,*) ;;
     *) STATIC_LANGS="${STATIC_LANGS:+$STATIC_LANGS,}pt" ;;
@@ -174,14 +175,14 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# Show effective configuration (mask secrets)
+# Mostra la configuració efectiva (els secrets s'enmascaren)
 # ---------------------------------------------------------------------------
-echo "=== LanguageTool server configuration ==="
+echo "=== Configuració del servidor de LanguageTool ==="
 echo "Port: ${PORT}"
 echo "Java: -Xms${XMS} -Xmx${XMX} ${JAVA_OPTS}"
-echo "Public: ${PUBLIC}"
-echo "Allow origin: ${ALLOW_ORIGIN}"
-echo "Config file: ${CONFIG_FILE} (effective config below)"
+echo "Públic: ${PUBLIC}"
+echo "Origen permès: ${ALLOW_ORIGIN}"
+echo "Fitxer de configuració: ${CONFIG_FILE} (configuració efectiva a continuació)"
 echo "-----------------------------------------"
 awk -F= '
   BEGIN { OFS="=" }

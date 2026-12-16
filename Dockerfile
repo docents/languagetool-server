@@ -1,13 +1,13 @@
-# LanguageTool Server Docker image
-# Lightweight, configurable image for deploying the LanguageTool HTTP server.
+# Imatge Docker del servidor de LanguageTool
+# Imatge lleugera i configurable per desplegar el servidor HTTP de LanguageTool.
 
 ARG JAVA_BUILD_IMAGE=eclipse-temurin:17-jdk-alpine
 ARG JAVA_RUNTIME_IMAGE=eclipse-temurin:17-jre-alpine
 ARG LT_VERSION=6.6
 ARG LT_DOWNLOAD_URL=https://languagetool.org/download/LanguageTool-${LT_VERSION}.zip
-# Optional SHA-256 checksums. Empty by default so that changing LT_VERSION or
-# the URLs does not require editing the Dockerfile. Set them for reproducible,
-# tamper-proof builds (see README).
+# Sumes de verificació SHA-256 opcionals. Buites per defecte perquè canviar
+# LT_VERSION o les URL no requereixi editar el Dockerfile. Defineix-les per a
+# construccions reproduïbles i a prova de manipulacions (vegeu README).
 ARG LT_SHA256=""
 ARG INCLUDE_FASTTEXT=true
 ARG FASTTEXT_VERSION=0.9.2
@@ -15,7 +15,7 @@ ARG FASTTEXT_MODEL_URL=https://dl.fbaipublicfiles.com/fasttext/supervised-models
 ARG FASTTEXT_SOURCE_SHA256=""
 ARG FASTTEXT_MODEL_SHA256=""
 
-# ---------- build stage: download LanguageTool and compile language filter ----------
+# ---------- etapa de construcció: descarregar LanguageTool i compilar el filtre d'idiomes ----------
 FROM ${JAVA_BUILD_IMAGE} AS build
 
 ARG LT_DOWNLOAD_URL
@@ -36,9 +36,10 @@ RUN set -eux; \
 COPY LanguageFilter.java /tmp/LanguageFilter.java
 RUN mkdir -p /out && javac -encoding UTF-8 -cp '/opt/languagetool:/opt/languagetool/libs/*' -d /out /tmp/LanguageFilter.java
 
-# ---------- build stage: optional fastText model and binary ----------
-# Set INCLUDE_FASTTEXT=false to keep the image smaller. FastText is still
-# disabled at runtime unless LT_FASTTEXT=true (or explicit LT_OPT_* paths).
+# ---------- etapa de construcció: model i executable opcionals de fastText ----------
+# Defineix INCLUDE_FASTTEXT=false per mantenir la imatge més petita. FastText
+# continua desactivat en temps d'execució llevat que LT_FASTTEXT=true (o rutes
+# explícites LT_OPT_*).
 FROM ${JAVA_BUILD_IMAGE} AS fasttext-build
 
 ARG INCLUDE_FASTTEXT
@@ -65,13 +66,13 @@ RUN set -eux; \
       rm -rf /tmp/fasttext.tar.gz "/tmp/fastText-${FASTTEXT_VERSION}"; \
     fi
 
-# ---------- runtime stage ----------
+# ---------- etapa d'execució ----------
 FROM ${JAVA_RUNTIME_IMAGE}
 
 ARG LT_VERSION
 
 LABEL org.opencontainers.image.title="LanguageTool Server" \
-      org.opencontainers.image.description="Lightweight, configurable LanguageTool HTTP server with optional fastText" \
+      org.opencontainers.image.description="Servidor HTTP de LanguageTool lleuger i configurable amb fastText opcional" \
       org.opencontainers.image.version="${LT_VERSION}" \
       org.opencontainers.image.licenses="LGPL-2.1-or-later AND MIT AND CC-BY-SA-3.0"
 
@@ -87,16 +88,18 @@ ENV LT_PORT=9876 \
     LT_FASTTEXT=false \
     LANG=C.UTF-8
 
-# Runtime deps only: bash for entrypoint, curl for healthcheck, libstdc++ and
-# libc6-compat for LanguageTool's Hunspell native library (German spelling).
+# Dependències només en temps d'execució: bash per al punt d'entrada, curl per a
+# la comprovació d'estat, i libstdc++ i libc6-compat per a la biblioteca nativa
+# Hunspell de LanguageTool (correcció ortogràfica de l'alemany).
 RUN apk add --no-cache bash curl libstdc++ libc6-compat
 
-# Immutable original distribution, tiny language filter helper and fastText assets
+# Distribució original immutable, ajudant petit del filtre d'idiomes i recursos de fastText
 COPY --from=build /opt/languagetool /opt/languagetool
 COPY --from=build /out /opt/lt-filter
 COPY --from=fasttext-build /opt/lt-fasttext /opt/lt-fasttext
 
-# Config and entrypoint; /runtime is rebuilt on every start from the immutable dist
+# Configuració i punt d'entrada; /runtime es reconstrueix a cada arrencada a
+# partir de la distribució immutable
 COPY --chown=languagetool:languagetool server.properties /languagetool/server.properties
 COPY --chown=languagetool:languagetool entrypoint.sh /languagetool/entrypoint.sh
 
@@ -110,8 +113,8 @@ USER languagetool
 
 EXPOSE 9876
 
-# /v2/languages is language-independent, so healthcheck keeps working when the
-# configured language list changes.
+# /v2/languages és independent de l'idioma, així que la comprovació d'estat
+# continua funcionant quan canvia la llista d'idiomes configurada.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
   CMD curl -fsS "http://127.0.0.1:${LT_PORT}/v2/languages" > /dev/null || exit 1
 

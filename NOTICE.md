@@ -1,59 +1,43 @@
-# NOTICE — third-party components
+# AVÍS — components de tercers
 
-This repository contains Docker/configuration files licensed under MIT (see `LICENSE`).
-The image built from it bundles or downloads third-party components. Their licenses
-and attribution are listed below. Review them before redistributing a built image.
+Aquest repositori conté fitxers Docker i de configuració amb llicència MIT (vegeu `LICENSE`). La imatge que se'n construeix inclou o descarrega components de tercers. Les llicències i les atribucions s'indiquen a continuació. Revisa-les abans de redistribuir una imatge construïda.
 
 ## LanguageTool 6.6
 
-- Upstream: https://github.com/languagetool-org/languagetool
-- Distribution: https://languagetool.org/download/
-- License: **GNU Lesser General Public License v2.1 or later** (file `COPYING.txt`
-  in the upstream repository: https://github.com/languagetool-org/languagetool/blob/v6.6/COPYING.txt)
-- Use: downloaded at build time from `languagetool.org`; the server JAR and its
-  libraries are copied into the runtime image. Some dictionaries and rules may
-  carry additional licenses/attribution notices; they are kept intact in the
-  distribution.
+- Projecte original: https://github.com/languagetool-org/languagetool
+- Distribució: https://languagetool.org/download/
+- Llicència: **GNU Lesser General Public License v2.1 or later** (fitxer `COPYING.txt` al repositori original: https://github.com/languagetool-org/languagetool/blob/v6.6/COPYING.txt)
+- Ús: es descarrega en temps de construcció des de `languagetool.org`; els fitxers JAR del servidor i les seves biblioteques es copien a la imatge d'execució. Alguns diccionaris i regles poden tenir llicències o avisos d'atribució addicionals; es mantenen intactes a la distribució.
 
-If you publish a built image, make sure recipients can obtain the corresponding
-LanguageTool source code, for example by pointing to the exact upstream tag used
-in the build (`LT_VERSION`).
+Si publices una imatge construïda, assegura't que els destinataris poden obtenir el codi font corresponent de LanguageTool, per exemple indicant l'etiqueta exacta del projecte original emprada a la construcció (`LT_VERSION`).
 
 ## fastText 0.9.2
 
-- Upstream: https://github.com/facebookresearch/fastText
-- License: **MIT**
-- Use: the `fasttext` CLI is compiled from source during the build and copied to
-  `/opt/lt-fasttext/fasttext` when `INCLUDE_FASTTEXT=true`.
+- Projecte original: https://github.com/facebookresearch/fastText
+- Llicència: **MIT**
+- Ús: l'executable `fasttext` es compila des del codi font en temps de construcció i es copia a `/opt/lt-fasttext/fasttext` quan `INCLUDE_FASTTEXT=true`.
 
-## fastText language-identification model `lid.176.bin`
+## Model d'identificació d'idioma de fastText `lid.176.bin`
 
-- Upstream: https://fasttext.cc/docs/en/language-identification.html
-- Download: https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.bin
-- License: **Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)**
-- Data: trained on Wikipedia, Tatoeba and SETimes data, used under CC BY-SA.
-- Use: copied to `/opt/lt-fasttext/lid.176.bin` when `INCLUDE_FASTTEXT=true`.
+- Projecte original: https://fasttext.cc/docs/en/language-identification.html
+- Descàrrega: https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.bin
+- Llicència: **Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)**
+- Dades: entrenat amb dades de Wikipedia, Tatoeba i SETimes, emprades sota CC BY-SA.
+- Ús: es copia a `/opt/lt-fasttext/lid.176.bin` quan `INCLUDE_FASTTEXT=true`.
 
-CC BY-SA is a share-alike license. If you redistribute an image that contains
-this model, comply with its attribution and share-alike terms, or build with
-`--build-arg INCLUDE_FASTTEXT=false` and supply your own model at runtime.
+CC BY-SA és una llicència de compartir igual. Si redistribueixes una imatge que conté aquest model, compleix les condicions d'atribució i de compartir igual, o construeix amb `--build-arg INCLUDE_FASTTEXT=false` i aporta el teu propi model en temps d'execució.
 
-## Caddy 2 (HTTPS mode only)
+## Caddy 2 (només en mode HTTPS)
 
-- Upstream: https://caddyserver.com/ — https://github.com/caddyserver/caddy
-- License: **Apache License 2.0**
-- Use: the `docker-compose.yml` profile runs `caddy:2.10-alpine` as a reverse
-  proxy with automatic Let's Encrypt certificates. Caddy is not part of the
-  `languagetool-server` image itself.
+- Projecte original: https://caddyserver.com/ — https://github.com/caddyserver/caddy
+- Llicència: **Apache License 2.0**
+- Ús: el perfil de `docker-compose.yml` fa servir `caddy:2.10-alpine` com a servidor intermediari invers amb certificats automàtics de Let's Encrypt. Caddy no forma part de la imatge `languagetool-server` en si.
 
-## Eclipse Temurin 17 and Alpine Linux
+## Eclipse Temurin 17 i Alpine Linux
 
-- Base images: `eclipse-temurin:17-jdk-alpine` (build) and
-  `eclipse-temurin:17-jre-alpine` (runtime), https://adoptium.net/
-- Java: GPL-2.0 with Classpath Exception; Alpine packages (`bash`, `curl`,
-  `libstdc++`, `libc6-compat`, `build-base`, `tar`, `unzip`) carry their
-  respective upstream licenses.
+- Imatges base: `eclipse-temurin:17-jdk-alpine` (construcció) i `eclipse-temurin:17-jre-alpine` (execució), https://adoptium.net/
+- Java: GPL-2.0 amb Classpath Exception; els paquets d'Alpine (`bash`, `curl`, `libstdc++`, `libc6-compat`, `build-base`, `tar`, `unzip`) tenen les seves llicències originals respectives.
 
-## Questions
+## Preguntes
 
-Open an issue in this repository if an attribution is missing or incorrect.
+Obre una incidència en aquest repositori si falta alguna atribució o és incorrecta.

@@ -1,8 +1,8 @@
-# Modo recomendado: LanguageTool detrás de Caddy con HTTPS automático.
-# Caddy obtiene y renueva el certificado de Let's Encrypt sin intervención.
-# Para HTTP simple en 9876, usa `docker run` (ver README).
+# Mode recomanat: LanguageTool darrere de Caddy amb HTTPS automàtic.
+# Caddy obté i renova el certificat de Let's Encrypt sense intervenció.
+# Per a HTTP simple al 9876, fes servir `docker run` (vegeu README).
 #
-# Antes de arrancar: copia .env.example a .env y ajusta LT_DOMAIN.
+# Abans d'arrencar: copia .env.example a .env i ajusta LT_DOMAIN.
 
 services:
   languagetool:
@@ -10,27 +10,27 @@ services:
       context: .
       args:
         LT_VERSION: "6.6"
-        # Modelo FastText incluido (~125 MB). Cambia a "false" para una imagen
-        # más pequeña (~937 MB); aún puedes montar tu propio modelo.
+        # Model FastText inclòs (~125 MB). Canvia a "false" per a una imatge
+        # més petita (~937 MB); encara pots muntar el teu propi model.
         INCLUDE_FASTTEXT: "true"
     image: languagetool-server:6.6
     restart: unless-stopped
-    # El puerto 9876 NO se publica en el host: solo es accesible desde Caddy
-    # a través de la red interna de Compose.
+    # El port 9876 NO es publica a l'amfitrió: només és accessible des de Caddy
+    # a través de la xarxa interna de Compose.
     expose:
       - "9876"
     environment:
       LT_PORT: "9876"
-      LT_LANGUAGES: "es,ca,en,fr,de" # añade/quita idiomas aquí
-      LT_FASTTEXT: "true" # "false" desactiva el modelo incluido
-      LT_PUBLIC: "true" # necesario para escuchar dentro de la red de Compose
-      # CORS desactivado por defecto (mismo dominio). Si tu portal está en
-      # otro dominio, define LT_ALLOW_ORIGIN en .env con su origen exacto.
+      LT_LANGUAGES: "es,ca,en,fr,de" # afegeix/treu idiomes aquí
+      LT_FASTTEXT: "true" # "false" desactiva el model inclòs
+      LT_PUBLIC: "true" # necessari per escoltar dins de la xarxa de Compose
+      # CORS desactivat per defecte (mateix domini). Si el teu portal és en un
+      # altre domini, defineix LT_ALLOW_ORIGIN a .env amb el seu origen exacte.
       LT_ALLOW_ORIGIN: "${LT_ALLOW_ORIGIN:-false}"
       JAVA_XMS: "256m"
       JAVA_XMX: "2g"
 
-      # Rendimiento del servidor (prefijo LT_OPT_ = propiedad server.properties)
+      # Rendiment del servidor (prefix LT_OPT_ = propietat de server.properties)
       LT_OPT_cacheSize: "10000"
       LT_OPT_pipelineCaching: "true"
       LT_OPT_maxPipelinePoolSize: "10"
@@ -38,7 +38,7 @@ services:
       # LT_OPT_maxTextLength: "100000"
       # LT_OPT_maxCheckTimeMillis: "60000"
 
-      # Caddy envía X-Forwarded-For; así LanguageTool aplica límites por IP real.
+      # Caddy envia X-Forwarded-For; així LanguageTool aplica límits per IP real.
       LT_OPT_trustXForwardForHeader: "true"
     volumes:
       - ./server.properties:/languagetool/server.properties:ro
@@ -50,17 +50,17 @@ services:
       languagetool:
         condition: service_healthy
     ports:
-      # 80: renovación HTTP-01 y redirección automática a HTTPS.
-      # 443: tráfico HTTPS (UDP es para HTTP/3, opcional pero inofensivo).
+      # 80: renovació HTTP-01 i redirecció automàtica a HTTPS.
+      # 443: trànsit HTTPS (UDP és per a HTTP/3, opcional però innòcu).
       - "80:80"
       - "443:443"
       - "443:443/udp"
     environment:
-      # Compose falla con un mensaje claro si olvidaste definir LT_DOMAIN.
-      DOMAIN: "${LT_DOMAIN:?Define LT_DOMAIN en el archivo .env (ej. corrector.instituto.es)}"
+      # Compose falla amb un missatge clar si has oblidat definir LT_DOMAIN.
+      DOMAIN: "${LT_DOMAIN:?Defineix LT_DOMAIN al fitxer .env (p. ex. corrector.exemple.org)}"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data # certificados y cuenta ACME (persisten entre reinicios)
+      - caddy_data:/data # certificats i compte ACME (persisteixen entre reinicis)
       - caddy_config:/config
 
 volumes:

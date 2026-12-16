@@ -1,16 +1,16 @@
-# Local configuration (may contain domains/custom values)
+# Configuració local (pot contenir dominis i valors personalitzats)
 .env
 
-# Local data (do not publish dictionaries, models or logs)
+# Dades locals (no publicar diccionaris, models ni registres)
 ngrams/
 fasttext/
 *.zip
 *.bin
 *.log
 
-# Build artifacts
+# Artefactes de construcció
 *.class
 
-# OS/editor files
+# Fitxers del sistema operatiu i de l'editor
 .DS_Store
 Thumbs.db

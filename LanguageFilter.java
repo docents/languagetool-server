@@ -13,16 +13,16 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Filters LanguageTool's aggregated language-module.properties so that only
- * the requested languages are registered in the JVM classpath.
+ * Filtra el language-module.properties agregat de LanguageTool perquè només els
+ * idiomes sol·licitats es registrin al classpath de la JVM.
  *
- * Usage:
+ * Ús:
  *   java -cp /opt/lt-filter:/opt/languagetool/languagetool-server.jar:/opt/languagetool/libs/* \
  *        LanguageFilter <allowed-codes-csv> <input-properties> <output-properties>
  *
- * Allowed values can be short codes (es, ca, en, fr, de), full codes
- * (en-US, ca-ES-valencia, de-DE-x-simple-language) or class simple names
- * (Spanish, AmericanEnglish, ...). Use "all" to disable filtering.
+ * Els valors admesos poden ser codis curts (es, ca, en, fr, de), codis complets
+ * (en-US, ca-ES-valencia, de-DE-x-simple-language) o noms simples de classe Java
+ * (Spanish, AmericanEnglish, ...). Fes servir "all" per desactivar el filtre.
  */
 public final class LanguageFilter {
 
@@ -33,7 +33,7 @@ public final class LanguageFilter {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 3) {
-            System.err.println("Usage: LanguageFilter <allowed-codes-csv> <input-properties> <output-properties>");
+            System.err.println("Ús: LanguageFilter <allowed-codes-csv> <input-properties> <output-properties>");
             System.exit(2);
         }
 
@@ -43,7 +43,7 @@ public final class LanguageFilter {
 
         if (allowedArg.isEmpty() || allowedArg.equalsIgnoreCase("all") || allowedArg.equalsIgnoreCase("*")) {
             Files.copy(input, output, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            System.out.println("LanguageFilter: all languages enabled");
+            System.out.println("LanguageFilter: tots els idiomes activats");
             return;
         }
 
@@ -52,7 +52,7 @@ public final class LanguageFilter {
                     .filter(line -> !line.startsWith(KEY + "="))
                     .collect(Collectors.toList());
             Files.write(output, noneResult, StandardCharsets.UTF_8);
-            System.out.println("LanguageFilter: only dynamic languages enabled");
+            System.out.println("LanguageFilter: només els idiomes dinàmics activats");
             return;
         }
 
@@ -118,21 +118,21 @@ public final class LanguageFilter {
                 .collect(Collectors.toList());
 
         if (!unmatched.isEmpty() || selectedClasses.isEmpty()) {
-            System.err.println("LanguageFilter: no language class matched for: " + String.join(", ", unmatched));
-            System.err.println("LanguageFilter: requested languages: " + String.join(", ", allowed));
-            System.err.println("LanguageFilter: supported codes include: " + sorted(supportedCodes));
+            System.err.println("LanguageFilter: cap classe d'idioma coincident per a: " + String.join(", ", unmatched));
+            System.err.println("LanguageFilter: idiomes sol·licitats: " + String.join(", ", allowed));
+            System.err.println("LanguageFilter: els codis admesos inclouen: " + sorted(supportedCodes));
             if (!loadErrors.isEmpty()) {
-                System.err.println("LanguageFilter: classes that could not be loaded: " + String.join(", ", loadErrors));
+                System.err.println("LanguageFilter: classes que no s'han pogut carregar: " + String.join(", ", loadErrors));
             }
             System.exit(3);
         }
 
         Files.write(output, result, StandardCharsets.UTF_8);
-        System.out.println("LanguageFilter: enabled language classes (" + selectedClasses.size() + "): "
+        System.out.println("LanguageFilter: classes d'idioma activades (" + selectedClasses.size() + "): "
                 + String.join(", ", sorted(selectedClasses)));
-        System.out.println("LanguageFilter: enabled codes: " + String.join(", ", allowed));
+        System.out.println("LanguageFilter: codis activats: " + String.join(", ", allowed));
         if (!loadErrors.isEmpty()) {
-            System.err.println("LanguageFilter: warning - skipped classes that could not be loaded: "
+            System.err.println("LanguageFilter: avís: s'han omès classes que no s'han pogut carregar: "
                     + String.join(", ", loadErrors));
         }
     }
